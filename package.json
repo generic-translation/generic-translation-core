@@ -3,6 +3,17 @@
   "version": "0.1.0",
   "description": "Zero-dependency core of Loqua: ICU MessageFormat with tags, locale utilities, hashing, JSX serialization and the Loqua API client.",
   "license": "MIT",
+  "homepage": "https://github.com/JacobFV/loqua-core#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JacobFV/loqua-core.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JacobFV/loqua-core/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",
@@ -33,7 +44,8 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build && pnpm test"
   },
   "keywords": [
     "i18n",

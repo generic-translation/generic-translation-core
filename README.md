@@ -1,6 +1,6 @@
 # @loqua/core
 
-> **Not on npm yet.** The `@loqua/*` packages and the `loqua` CLI are not published to the npm registry, so the `npm install` / `npx loqua` commands below will not work as written until they are. For now, clone [JacobFV/loqua](https://github.com/JacobFV/loqua) with `--recurse-submodules`, run `pnpm run bootstrap`, and link the packages (`pnpm add link:/path/to/loqua/packages/react`) or run the CLI with `node /path/to/loqua/packages/cli/dist/cli.js`.
+> **Not on npm yet.** The `@loqua/*` packages are built and verified for publishing but have not been published to the npm registry yet, so the `npm install` / `npx @loqua/cli` commands below will not work until they are. The command-line tool is the `@loqua/cli` package (the unscoped name `loqua` is taken on npm by an unrelated project); once installed it provides a `loqua` binary. Until release, clone [JacobFV/loqua](https://github.com/JacobFV/loqua) with `--recurse-submodules`, run `pnpm run bootstrap`, and link the packages (for example `pnpm add link:/path/to/loqua/packages/react`) or run the CLI with `node /path/to/loqua/packages/cli/dist/cli.js`.
 
 The zero-dependency foundation of [Loqua](https://loqua-web.jacobfv123.workers.dev), an AI-powered
 internationalization platform. Everything the other Loqua packages share lives here:
@@ -9,7 +9,7 @@ internationalization platform. Everything the other Loqua packages share lives h
 - content hashing (the key of every translation map)
 - BCP 47 locale utilities built on `Intl`
 - cached number / currency / date / relative-time / list formatters
-- the JSX-to-ICU serializer used by `@loqua/react` at runtime and the `loqua` CLI at build time
+- the JSX-to-ICU serializer used by `@loqua/react` at runtime and the `@loqua/cli` package at build time
 - a typed client for the Loqua HTTP API
 
 It runs unchanged in browsers, Node 20+, and edge runtimes such as Cloudflare Workers. It ships
