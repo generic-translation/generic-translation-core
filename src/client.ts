@@ -15,25 +15,25 @@ import type {
 } from "./types";
 
 /** Thrown for every non-2xx API response, and for network / timeout failures (status 0). */
-export class LoquaApiError extends Error {
+export class GenericTranslationApiError extends Error {
   status: number;
   code: string;
 
   constructor(message: string, status: number, code: string) {
     super(message);
-    this.name = "LoquaApiError";
+    this.name = "GenericTranslationApiError";
     this.status = status;
     this.code = code;
     Object.setPrototypeOf(this, new.target.prototype);
   }
 }
 
-export interface LoquaOptions {
-  /** Defaults to `LOQUA_PROJECT_ID`; when unset the API path uses the literal `current`. */
+export interface GenericTranslationOptions {
+  /** Defaults to `GENERIC_TRANSLATION_PROJECT_ID`; when unset the API path uses the literal `current`. */
   projectId?: string;
-  /** Defaults to `LOQUA_API_KEY`. Never ship an API key in a browser bundle. */
+  /** Defaults to `GENERIC_TRANSLATION_API_KEY`. Never ship an API key in a browser bundle. */
   apiKey?: string;
-  /** Defaults to `LOQUA_API_URL`, then `DEFAULT_BASE_URL`. */
+  /** Defaults to `GENERIC_TRANSLATION_API_URL`, then `DEFAULT_BASE_URL`. */
   baseUrl?: string;
   /** Sent as `sourceLocale` on requests that accept it (unless the request sets its own). */
   sourceLocale?: string;
@@ -76,18 +76,18 @@ interface RequestOptions {
   auth?: boolean;
 }
 
-/** Client for the Loqua HTTP API. Works anywhere `fetch` exists. */
-export class Loqua {
+/** Client for the Generic Translation HTTP API. Works anywhere `fetch` exists. */
+export class GenericTranslation {
   readonly projectId: string | undefined;
   readonly baseUrl: string;
   readonly sourceLocale: string | undefined;
   private readonly apiKey: string | undefined;
   private readonly fetchImpl: typeof fetch | undefined;
 
-  constructor(opts: LoquaOptions = {}) {
-    this.projectId = opts.projectId || env("LOQUA_PROJECT_ID");
-    this.apiKey = opts.apiKey || env("LOQUA_API_KEY");
-    this.baseUrl = (opts.baseUrl || env("LOQUA_API_URL") || DEFAULT_BASE_URL).replace(/\/+$/, "");
+  constructor(opts: GenericTranslationOptions = {}) {
+    this.projectId = opts.projectId || env("GENERIC_TRANSLATION_PROJECT_ID");
+    this.apiKey = opts.apiKey || env("GENERIC_TRANSLATION_API_KEY");
+    this.baseUrl = (opts.baseUrl || env("GENERIC_TRANSLATION_API_URL") || DEFAULT_BASE_URL).replace(/\/+$/, "");
     this.sourceLocale = opts.sourceLocale || undefined;
     this.fetchImpl = opts.fetch;
   }
@@ -123,7 +123,7 @@ export class Loqua {
         body: this.withSourceLocale({ targetLocale, requests: chunk }),
       });
       if (!res || !Array.isArray(res.results)) {
-        throw new LoquaApiError("Malformed response from the translate endpoint", 200, "invalid_response");
+        throw new GenericTranslationApiError("Malformed response from the translate endpoint", 200, "invalid_response");
       }
       results.push(...res.results);
     }
@@ -143,7 +143,7 @@ export class Loqua {
 
   /**
    * Poll a job until it is `completed` or `failed` and return it (check
-   * `job.status`). Rejects with a `LoquaApiError` (`code: "timeout"`) when
+   * `job.status`). Rejects with a `GenericTranslationApiError` (`code: "timeout"`) when
    * `timeoutMs` elapses first.
    */
   async waitForJob(jobId: string, opts: WaitForJobOptions = {}): Promise<Job> {
@@ -156,7 +156,7 @@ export class Loqua {
       if (job.status === "completed" || job.status === "failed") return job;
       const remaining = deadline - Date.now();
       if (remaining <= 0) {
-        throw new LoquaApiError(`Timed out after ${timeoutMs} ms waiting for job ${jobId}`, 0, "timeout");
+        throw new GenericTranslationApiError(`Timed out after ${timeoutMs} ms waiting for job ${jobId}`, 0, "timeout");
       }
       await new Promise<void>((resolve) => setTimeout(resolve, Math.min(intervalMs, remaining)));
     }
@@ -174,7 +174,7 @@ export class Loqua {
   /** Published translations from the public CDN. Sends no credentials; needs a real `projectId`. */
   fetchCdn(locale: string): Promise<Record<string, string>> {
     if (!this.projectId) {
-      return Promise.reject(new LoquaApiError("fetchCdn requires a projectId", 0, "invalid_request"));
+      return Promise.reject(new GenericTranslationApiError("fetchCdn requires a projectId", 0, "invalid_request"));
     }
     return this.request(
       "GET",
@@ -246,7 +246,7 @@ export class Loqua {
 
     const doFetch = this.fetchImpl ?? (globalThis as { fetch?: typeof fetch }).fetch;
     if (typeof doFetch !== "function") {
-      throw new LoquaApiError("No fetch implementation available; pass one via the `fetch` option", 0, "network_error");
+      throw new GenericTranslationApiError("No fetch implementation available; pass one via the `fetch` option", 0, "network_error");
     }
 
     let response: Response;
@@ -254,7 +254,7 @@ export class Loqua {
       // Called unbound on purpose: Workers reject fetch invoked with a foreign `this`.
       response = await doFetch(url, init);
     } catch (err) {
-      throw new LoquaApiError(
+      throw new GenericTranslationApiError(
         `Request to ${method} ${path} failed: ${err instanceof Error ? err.message : String(err)}`,
         0,
         "network_error",
@@ -288,11 +288,11 @@ export class Loqua {
         typeof body.code === "string" && body.code
           ? body.code
           : STATUS_CODES[response.status] ?? (response.status >= 500 ? "internal" : "invalid_request");
-      throw new LoquaApiError(message, response.status, code);
+      throw new GenericTranslationApiError(message, response.status, code);
     }
 
     if (text && !parsed) {
-      throw new LoquaApiError(`Expected JSON from ${method} ${path}`, response.status, "invalid_response");
+      throw new GenericTranslationApiError(`Expected JSON from ${method} ${path}`, response.status, "invalid_response");
     }
     return data as R;
   }

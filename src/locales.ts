@@ -299,7 +299,7 @@ export function parseAcceptLanguage(header: string): string[] {
   return out;
 }
 
-/** Common locales Loqua can translate into. Not exhaustive: any valid BCP 47 locale works. */
+/** Common locales Generic Translation can translate into. Not exhaustive: any valid BCP 47 locale works. */
 export const SUPPORTED_LOCALES: string[] = [
   "af", "am", "ar", "ar-AE", "ar-EG", "ar-SA", "as", "az", "be", "bg", "bn", "bn-IN", "bs", "ca",
   "cs", "cy", "da", "de", "de-AT", "de-CH", "de-DE", "el", "en", "en-AU", "en-CA", "en-GB", "en-IE",

@@ -1,7 +1,7 @@
 # Deviations from SPEC.md
 
-Nothing in `@loqua/core` contradicts SPEC.md. Every name and signature in the
-"`@loqua/core` public API" and "JSX serialization" sections is exported as
+Nothing in `@generic-translation/core` contradicts SPEC.md. Every name and signature in the
+"`@generic-translation/core` public API" and "JSX serialization" sections is exported as
 written. The points below are places where the spec was silent or ambiguous
 and a choice had to be made, plus additive extras.
 
@@ -58,9 +58,9 @@ and a choice had to be made, plus additive extras.
       maximum). `submitEntries` does not split (max 2000 is the caller's
       responsibility, since each call creates its own job).
     - `waitForJob` resolves with the job for both `completed` and `failed`;
-      it rejects with `LoquaApiError { status: 0, code: "timeout" }` on
+      it rejects with `GenericTranslationApiError { status: 0, code: "timeout" }` on
       timeout. Defaults: `timeoutMs` 600000, `intervalMs` 1500.
-    - Network failures reject with `LoquaApiError { status: 0, code:
+    - Network failures reject with `GenericTranslationApiError { status: 0, code:
       "network_error" }`; a 2xx with a non-JSON body rejects with code
       `invalid_response`.
     - `fetchCdn` rejects without a real `projectId` (the public CDN route has
@@ -75,8 +75,8 @@ and a choice had to be made, plus additive extras.
 
 `MessageSyntaxError`, `hashPayload`, `sha256Hex`, `clearFormatterCache`,
 node types (`TextNode`, `PluralNode`, ...), `RenderOptions`, `SerializedJsx`,
-`LoquaOptions`, `WaitForJobOptions`, and API types beyond those named
-(`ProjectStats`, `StringRecord`, `CdnManifest`, `WebhookEvent`, `LoquaConfig`,
+`GenericTranslationOptions`, `WaitForJobOptions`, and API types beyond those named
+(`ProjectStats`, `StringRecord`, `CdnManifest`, `WebhookEvent`, `GenericTranslationConfig`,
 `FileFormat`, `ApiKeyPermission`, ...).
 
 ## Tooling note

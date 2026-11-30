@@ -1,27 +1,27 @@
-# @loqua/core
+# @generic-translation/core
 
-> **Not on npm yet.** The `@loqua/*` packages are built and verified for publishing but have not been published to the npm registry yet, so the `npm install` / `npx @loqua/cli` commands below will not work until they are. The command-line tool is the `@loqua/cli` package (the unscoped name `loqua` is taken on npm by an unrelated project); once installed it provides a `loqua` binary. Until release, clone [JacobFV/loqua](https://github.com/JacobFV/loqua) with `--recurse-submodules`, run `pnpm run bootstrap`, and link the packages (for example `pnpm add link:/path/to/loqua/packages/react`) or run the CLI with `node /path/to/loqua/packages/cli/dist/cli.js`.
+> **Not on npm yet.** The `@generic-translation/*` packages are built and verified for publishing but have not been published to the npm registry yet, so the `npm install` / `npx @generic-translation/cli` commands below will not work until they are. The command-line tool is the `@generic-translation/cli` package (the unscoped name `generic-translation` is taken on npm by an unrelated project); once installed it provides a `generic-translation` binary. Until release, clone [generic-translation/generic-translation](https://github.com/generic-translation/generic-translation) with `--recurse-submodules`, run `pnpm run bootstrap`, and link the packages (for example `pnpm add link:/path/to/generic-translation/packages/react`) or run the CLI with `node /path/to/generic-translation/packages/cli/dist/cli.js`.
 
-The zero-dependency foundation of [Loqua](https://loqua-web.jacobfv123.workers.dev), an AI-powered
-internationalization platform. Everything the other Loqua packages share lives here:
+The zero-dependency foundation of [Generic Translation](https://generic-translation.pages.dev), an AI-powered
+internationalization platform. Everything the other Generic Translation packages share lives here:
 
 - an ICU MessageFormat parser and formatter that understands tags (`<0>…</0>`, `<b>…</b>`)
 - content hashing (the key of every translation map)
 - BCP 47 locale utilities built on `Intl`
 - cached number / currency / date / relative-time / list formatters
-- the JSX-to-ICU serializer used by `@loqua/react` at runtime and the `@loqua/cli` package at build time
-- a typed client for the Loqua HTTP API
+- the JSX-to-ICU serializer used by `@generic-translation/react` at runtime and the `@generic-translation/cli` package at build time
+- a typed client for the Generic Translation HTTP API
 
 It runs unchanged in browsers, Node 20+, and edge runtimes such as Cloudflare Workers. It ships
 ESM, CommonJS and type declarations, and is fully tree-shakeable.
 
 ```sh
-npm install @loqua/core
+npm install @generic-translation/core
 ```
 
 ## Messages
 
-A Loqua message is an ICU MessageFormat string with tags:
+A Generic Translation message is an ICU MessageFormat string with tags:
 
 ```
 Hello <0>{name}</0>, you have {count, plural, one {# message} other {# messages}}.
@@ -45,7 +45,7 @@ complete tag is ordinary text, so `a < b` is fine.
 ### `formatMessage(message, values?, opts?)`
 
 ```ts
-import { formatMessage } from "@loqua/core";
+import { formatMessage } from "@generic-translation/core";
 
 formatMessage("Hello {name}!", { name: "Ada" });
 // "Hello Ada!"
@@ -67,11 +67,11 @@ the message is returned untouched. An argument with no value renders as its plac
 
 ### `renderMessage(message, values, { locales?, tag })`
 
-The generic renderer behind `formatMessage` and `@loqua/react`. It returns a list of strings and
+The generic renderer behind `formatMessage` and `@generic-translation/react`. It returns a list of strings and
 whatever your `tag` callback returns; adjacent strings are merged.
 
 ```ts
-import { renderMessage } from "@loqua/core";
+import { renderMessage } from "@generic-translation/core";
 
 const parts = renderMessage("Hello <0>{name}</0>!", { name: "Ada" }, {
   tag: (name, children, index) => ({ el: name, children, key: index }),
@@ -90,7 +90,7 @@ may be a string or an AST from `parseMessage`.
 import {
   parseMessage, validateMessage, extractVariables, extractTags,
   messagesCompatible, escapeMessage, MessageSyntaxError,
-} from "@loqua/core";
+} from "@generic-translation/core";
 
 parseMessage("Hi {name}");
 // [{ type: "text", value: "Hi " }, { type: "argument", name: "name" }]
@@ -116,7 +116,7 @@ Node types: `text`, `argument`, `number`, `date`, `time`, `plural`, `selectordin
 ## Hashing
 
 ```ts
-import { hashSource, hashSourceSync } from "@loqua/core";
+import { hashSource, hashSourceSync } from "@generic-translation/core";
 
 await hashSource({ source: "Hello, world!" });               // "b1395fddbbacadda17814498697c69f1"
 hashSourceSync({ source: "Hello, world!", context: "nav" }); // same algorithm, synchronous
@@ -134,7 +134,7 @@ import {
   isValidLocale, standardizeLocale, getLocaleProperties, getLocaleName, getLocaleEmoji,
   getLocaleDirection, isSameLanguage, requiresTranslation, determineLocale,
   parseAcceptLanguage, SUPPORTED_LOCALES,
-} from "@loqua/core";
+} from "@generic-translation/core";
 
 standardizeLocale("en_us");            // "en-US"
 isValidLocale("pt-BR");                // true
@@ -172,7 +172,7 @@ Thin wrappers over `Intl` that cache their formatters. Every function accepts `l
 import {
   formatNum, formatCurrency, formatDateTime, formatRelativeTime,
   formatRelativeTimeFromDate, formatList,
-} from "@loqua/core";
+} from "@generic-translation/core";
 
 formatNum(1234.5, { locales: "de" });                       // "1.234,5"
 formatCurrency(9.99, "USD");                                // "$9.99"
@@ -184,11 +184,11 @@ formatList(["a", "b", "c"], { type: "disjunction" });       // "a, b, or c"
 
 ## JSX serialization
 
-`@loqua/react` and the CLI must derive the exact same message from `<T>` children, so the
+`@generic-translation/react` and the CLI must derive the exact same message from `<T>` children, so the
 algorithm lives here.
 
 ```ts
-import { serializeJsx, cleanJsxText, type JsxNode } from "@loqua/core";
+import { serializeJsx, cleanJsxText, type JsxNode } from "@generic-translation/core";
 
 const nodes: JsxNode[] = [
   { type: "text", value: "Hello " },
@@ -229,43 +229,43 @@ whitespace-only lines disappear, and the remaining lines are joined with single 
 ## API client
 
 ```ts
-import { Loqua, LoquaApiError } from "@loqua/core";
+import { GenericTranslation, GenericTranslationApiError } from "@generic-translation/core";
 
-const loqua = new Loqua({ projectId: "prj_…", apiKey: process.env.LOQUA_API_KEY });
+const genericTranslation = new GenericTranslation({ projectId: "prj_…", apiKey: process.env.GENERIC_TRANSLATION_API_KEY });
 
 // Runtime translation (synchronous, cached by hash + locale)
-const { translation } = await loqua.translate("Hello {name}", "es", { context: "greeting" });
-const results = await loqua.translateMany([{ source: "Save" }, { source: "Cancel" }], "ja");
+const { translation } = await genericTranslation.translate("Hello {name}", "es", { context: "greeting" });
+const results = await genericTranslation.translateMany([{ source: "Save" }, { source: "Cancel" }], "ja");
 
 // Batch translation
-const { jobId } = await loqua.submitEntries({ locales: ["es", "fr"], entries: [{ source: "Hello" }] });
-const job = await loqua.waitForJob(jobId, { onProgress: (j) => console.log(j.completed, "/", j.total) });
-const es = await loqua.getTranslations("es");     // { "<hash>": "<translation>" }
+const { jobId } = await genericTranslation.submitEntries({ locales: ["es", "fr"], entries: [{ source: "Hello" }] });
+const job = await genericTranslation.waitForJob(jobId, { onProgress: (j) => console.log(j.completed, "/", j.total) });
+const es = await genericTranslation.getTranslations("es");     // { "<hash>": "<translation>" }
 
 // Publish, then read from the public CDN (no credentials sent)
-await loqua.publish({ locales: ["es"] });
-const live = await loqua.fetchCdn("es");
+await genericTranslation.publish({ locales: ["es"] });
+const live = await genericTranslation.fetchCdn("es");
 
 // Files
-const { fileId } = await loqua.uploadFile({ fileName: "guide.md", fileFormat: "md", content: "# Hi" });
-const files = await loqua.listFiles();
-const file = await loqua.downloadFile(fileId, "es"); // { status: "ready" | "pending", content?, fileName }
+const { fileId } = await genericTranslation.uploadFile({ fileName: "guide.md", fileFormat: "md", content: "# Hi" });
+const files = await genericTranslation.listFiles();
+const file = await genericTranslation.downloadFile(fileId, "es"); // { status: "ready" | "pending", content?, fileName }
 
-const project = await loqua.getProject();
+const project = await genericTranslation.getProject();
 ```
 
 | Option | Default |
 | --- | --- |
-| `projectId` | `LOQUA_PROJECT_ID`; if unset, requests use `/v1/projects/current/…`, which resolves from the API key |
-| `apiKey` | `LOQUA_API_KEY` (sent as `Authorization: Bearer …`) |
-| `baseUrl` | `LOQUA_API_URL`, then `DEFAULT_BASE_URL` |
+| `projectId` | `GENERIC_TRANSLATION_PROJECT_ID`; if unset, requests use `/v1/projects/current/…`, which resolves from the API key |
+| `apiKey` | `GENERIC_TRANSLATION_API_KEY` (sent as `Authorization: Bearer …`) |
+| `baseUrl` | `GENERIC_TRANSLATION_API_URL`, then `DEFAULT_BASE_URL` |
 | `sourceLocale` | not sent; the project's default locale applies |
 | `fetch` | `globalThis.fetch` |
 
 Environment variables are only read where `process.env` exists. Keep API keys on the server:
 they must never end up in a browser bundle.
 
-Any non-2xx response rejects with a `LoquaApiError` carrying the HTTP `status` and the API's
+Any non-2xx response rejects with a `GenericTranslationApiError` carrying the HTTP `status` and the API's
 `code` (`invalid_request`, `unauthenticated`, `permission_missing`, `not_found`, `conflict`,
 `rate_limited`, `internal`). Network failures use `status: 0` and `code: "network_error"`;
 `waitForJob` timeouts use `code: "timeout"`. `waitForJob` resolves for both `completed` and
@@ -273,21 +273,21 @@ Any non-2xx response rejects with a `LoquaApiError` carrying the HTTP `status` a
 
 ```ts
 try {
-  await loqua.getProject();
+  await genericTranslation.getProject();
 } catch (err) {
-  if (err instanceof LoquaApiError && err.code === "unauthenticated") { /* … */ }
+  if (err instanceof GenericTranslationApiError && err.code === "unauthenticated") { /* … */ }
 }
 ```
 
 Request and response types are exported: `Project`, `Job`, `FileRecord`, `FileContent`,
 `SubmitEntriesBody`, `UploadFileBody`, `TranslateRequest`, `TranslationResult`, `TranslationMap`,
-`FileFormat`, `ProjectStats`, `StringRecord`, `CdnManifest`, `WebhookEvent`, `LoquaConfig`, and more.
+`FileFormat`, `ProjectStats`, `StringRecord`, `CdnManifest`, `WebhookEvent`, `GenericTranslationConfig`, and more.
 
 ## Constants
 
 ```ts
-import { DEFAULT_BASE_URL, DEFAULT_SOURCE_LOCALE } from "@loqua/core";
-// "https://loqua-api.jacobfv123.workers.dev", "en"
+import { DEFAULT_BASE_URL, DEFAULT_SOURCE_LOCALE } from "@generic-translation/core";
+// "https://generic-translation-api.jacobfv123.workers.dev", "en"
 ```
 
 ## Development

@@ -56,8 +56,8 @@ export type { RenderOptions } from "./icu/format";
 export { serializeJsx, cleanJsxText } from "./jsx";
 export type { JsxNode, SerializedJsx } from "./jsx";
 
-export { Loqua, LoquaApiError } from "./client";
-export type { LoquaOptions, WaitForJobOptions } from "./client";
+export { GenericTranslation, GenericTranslationApiError } from "./client";
+export type { GenericTranslationOptions, WaitForJobOptions } from "./client";
 
 export type {
   ApiErrorBody,
@@ -90,5 +90,5 @@ export type {
   StringRecord,
   WebhookEventType,
   WebhookEvent,
-  LoquaConfig,
+  GenericTranslationConfig,
 } from "./types";

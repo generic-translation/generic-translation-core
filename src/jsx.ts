@@ -2,13 +2,13 @@ import { escapeMessage } from "./icu/parser";
 
 /**
  * A framework-neutral description of the children of a `<T>` element.
- * `@loqua/react` builds it from live React children, the CLI from the AST;
+ * `@generic-translation/react` builds it from live React children, the CLI from the AST;
  * `serializeJsx` turns both into the same ICU message.
  */
 export type JsxNode =
   /** Text that has already been whitespace-cleaned (see `cleanJsxText`). */
   | { type: "text"; value: string }
-  /** Any non-Loqua element / component / keyed fragment. */
+  /** Any non-Generic Translation element / component / keyed fragment. */
   | { type: "element"; children: JsxNode[] }
   | { type: "var"; kind: "var" | "num" | "currency" | "datetime"; name?: string; currency?: string }
   /** Branch keys: zero one two few many other. */

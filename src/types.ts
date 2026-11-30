@@ -230,8 +230,8 @@ export interface WebhookEvent<T = unknown> {
   data: T;
 }
 
-/** Shape of `loqua.config.json`. */
-export interface LoquaConfig {
+/** Shape of `generic-translation.config.json`. */
+export interface GenericTranslationConfig {
   projectId?: string;
   baseUrl?: string;
   defaultLocale?: string;

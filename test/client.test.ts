@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_BASE_URL, hashSourceSync, Loqua, LoquaApiError, type Job } from "../src";
+import { DEFAULT_BASE_URL, hashSourceSync, GenericTranslation, GenericTranslationApiError, type Job } from "../src";
 
 interface Call {
   url: string;
@@ -44,40 +44,40 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("Loqua constructor", () => {
+describe("Generic Translation constructor", () => {
   it("uses defaults", () => {
-    const client = new Loqua();
+    const client = new GenericTranslation();
     expect(client.baseUrl).toBe(DEFAULT_BASE_URL);
     expect(client.projectId).toBeUndefined();
   });
 
   it("reads the environment", async () => {
-    vi.stubEnv("LOQUA_PROJECT_ID", "prj_env");
-    vi.stubEnv("LOQUA_API_KEY", "lq-api-env");
-    vi.stubEnv("LOQUA_API_URL", "https://env.example/");
+    vi.stubEnv("GENERIC_TRANSLATION_PROJECT_ID", "prj_env");
+    vi.stubEnv("GENERIC_TRANSLATION_API_KEY", "gt-api-env");
+    vi.stubEnv("GENERIC_TRANSLATION_API_URL", "https://env.example/");
     const { fetch, calls } = fakeFetch(() => ({ json: {} }));
-    const client = new Loqua({ fetch });
+    const client = new GenericTranslation({ fetch });
     expect(client.projectId).toBe("prj_env");
     expect(client.baseUrl).toBe("https://env.example");
     await client.getProject();
     expect(calls[0]!.url).toBe("https://env.example/v1/projects/prj_env");
-    expect(calls[0]!.headers.authorization).toBe("Bearer lq-api-env");
+    expect(calls[0]!.headers.authorization).toBe("Bearer gt-api-env");
   });
 
   it("prefers explicit options over the environment", async () => {
-    vi.stubEnv("LOQUA_PROJECT_ID", "prj_env");
-    vi.stubEnv("LOQUA_API_KEY", "lq-api-env");
-    vi.stubEnv("LOQUA_API_URL", "https://env.example");
+    vi.stubEnv("GENERIC_TRANSLATION_PROJECT_ID", "prj_env");
+    vi.stubEnv("GENERIC_TRANSLATION_API_KEY", "gt-api-env");
+    vi.stubEnv("GENERIC_TRANSLATION_API_URL", "https://env.example");
     const { fetch, calls } = fakeFetch(() => ({ json: {} }));
-    await new Loqua({ fetch, projectId: "prj_opt", apiKey: "lq-api-opt", baseUrl: "https://opt.example//" }).getProject();
+    await new GenericTranslation({ fetch, projectId: "prj_opt", apiKey: "gt-api-opt", baseUrl: "https://opt.example//" }).getProject();
     expect(calls[0]!.url).toBe("https://opt.example/v1/projects/prj_opt");
-    expect(calls[0]!.headers.authorization).toBe("Bearer lq-api-opt");
+    expect(calls[0]!.headers.authorization).toBe("Bearer gt-api-opt");
   });
 
   it("works when process does not exist", async () => {
     vi.stubGlobal("process", undefined);
     const { fetch, calls } = fakeFetch(() => ({ json: {} }));
-    const client = new Loqua({ fetch });
+    const client = new GenericTranslation({ fetch });
     expect(client.baseUrl).toBe(DEFAULT_BASE_URL);
     await client.getProject();
     expect(calls[0]!.url).toBe(`${DEFAULT_BASE_URL}/v1/projects/current`);
@@ -87,22 +87,22 @@ describe("Loqua constructor", () => {
   it("uses global fetch when none is injected", async () => {
     const { fetch, calls } = fakeFetch(() => ({ json: { id: "prj_1" } }));
     vi.stubGlobal("fetch", fetch);
-    await expect(new Loqua({ projectId: "prj_1", apiKey: "k" }).getProject()).resolves.toEqual({ id: "prj_1" });
+    await expect(new GenericTranslation({ projectId: "prj_1", apiKey: "k" }).getProject()).resolves.toEqual({ id: "prj_1" });
     expect(calls).toHaveLength(1);
   });
 });
 
-describe("Loqua requests", () => {
-  const setup = (handler: Parameters<typeof fakeFetch>[0], opts: ConstructorParameters<typeof Loqua>[0] = {}) => {
+describe("Generic Translation requests", () => {
+  const setup = (handler: Parameters<typeof fakeFetch>[0], opts: ConstructorParameters<typeof GenericTranslation>[0] = {}) => {
     const fake = fakeFetch(handler);
-    const client = new Loqua({ projectId: "prj_1", apiKey: "lq-api-secret", baseUrl: "https://api.test", fetch: fake.fetch, ...opts });
+    const client = new GenericTranslation({ projectId: "prj_1", apiKey: "gt-api-secret", baseUrl: "https://api.test", fetch: fake.fetch, ...opts });
     return { client, calls: fake.calls };
   };
 
   it("uses the literal `current` when no project id is set", async () => {
-    vi.stubEnv("LOQUA_PROJECT_ID", "");
+    vi.stubEnv("GENERIC_TRANSLATION_PROJECT_ID", "");
     const fake = fakeFetch(() => ({ json: [] }));
-    await new Loqua({ apiKey: "k", baseUrl: "https://api.test", fetch: fake.fetch }).listFiles();
+    await new GenericTranslation({ apiKey: "k", baseUrl: "https://api.test", fetch: fake.fetch }).listFiles();
     expect(fake.calls[0]!.url).toBe("https://api.test/v1/projects/current/files");
   });
 
@@ -118,7 +118,7 @@ describe("Loqua requests", () => {
       method: "POST",
       body: { targetLocale: "es", requests: [{ source: "Hello {name}", context: "greeting", id: "home.hello" }] },
     });
-    expect(calls[0]!.headers.authorization).toBe("Bearer lq-api-secret");
+    expect(calls[0]!.headers.authorization).toBe("Bearer gt-api-secret");
     expect(calls[0]!.headers["content-type"]).toBe("application/json");
     expect(calls[0]!.body).not.toHaveProperty("sourceLocale");
   });
@@ -196,7 +196,7 @@ describe("Loqua requests", () => {
   it("waitForJob times out", async () => {
     const { client, calls } = setup(() => ({ json: job() }));
     const err = await client.waitForJob("job_1", { timeoutMs: 20, intervalMs: 5 }).catch((e) => e);
-    expect(err).toBeInstanceOf(LoquaApiError);
+    expect(err).toBeInstanceOf(GenericTranslationApiError);
     expect(err).toMatchObject({ status: 0, code: "timeout" });
     expect(calls.length).toBeGreaterThan(1);
   });
@@ -230,9 +230,9 @@ describe("Loqua requests", () => {
   });
 
   it("fetchCdn needs a project id", async () => {
-    vi.stubEnv("LOQUA_PROJECT_ID", "");
+    vi.stubEnv("GENERIC_TRANSLATION_PROJECT_ID", "");
     const fake = fakeFetch(() => ({ json: {} }));
-    await expect(new Loqua({ fetch: fake.fetch }).fetchCdn("fr")).rejects.toBeInstanceOf(LoquaApiError);
+    await expect(new GenericTranslation({ fetch: fake.fetch }).fetchCdn("fr")).rejects.toBeInstanceOf(GenericTranslationApiError);
     expect(fake.calls).toHaveLength(0);
   });
 
@@ -270,17 +270,17 @@ describe("Loqua requests", () => {
   });
 });
 
-describe("Loqua errors", () => {
+describe("Generic Translation errors", () => {
   const client = (handler: Parameters<typeof fakeFetch>[0]) =>
-    new Loqua({ projectId: "prj_1", apiKey: "k", baseUrl: "https://api.test", fetch: fakeFetch(handler).fetch });
+    new GenericTranslation({ projectId: "prj_1", apiKey: "k", baseUrl: "https://api.test", fetch: fakeFetch(handler).fetch });
 
-  it("throws LoquaApiError with status and code from the body", async () => {
+  it("throws GenericTranslationApiError with status and code from the body", async () => {
     const err = await client(() => ({ status: 403, json: { error: "Key lacks files:read", code: "permission_missing" } }))
       .listFiles()
       .catch((e) => e);
-    expect(err).toBeInstanceOf(LoquaApiError);
+    expect(err).toBeInstanceOf(GenericTranslationApiError);
     expect(err).toBeInstanceOf(Error);
-    expect(err.name).toBe("LoquaApiError");
+    expect(err.name).toBe("GenericTranslationApiError");
     expect(err.status).toBe(403);
     expect(err.code).toBe("permission_missing");
     expect(err.message).toBe("Key lacks files:read");
@@ -304,7 +304,7 @@ describe("Loqua errors", () => {
 
   it("wraps network failures", async () => {
     const err = await client(() => Promise.reject(new TypeError("fetch failed"))).getProject().catch((e) => e);
-    expect(err).toBeInstanceOf(LoquaApiError);
+    expect(err).toBeInstanceOf(GenericTranslationApiError);
     expect(err).toMatchObject({ status: 0, code: "network_error" });
     expect(err.message).toContain("fetch failed");
   });
@@ -318,7 +318,7 @@ describe("Loqua errors", () => {
   });
 
   it("does not leak the API key in error messages", async () => {
-    const c = new Loqua({ projectId: "p", apiKey: "lq-api-TOPSECRET", baseUrl: "https://api.test", fetch: fakeFetch(() => ({ status: 500 })).fetch });
+    const c = new GenericTranslation({ projectId: "p", apiKey: "gt-api-TOPSECRET", baseUrl: "https://api.test", fetch: fakeFetch(() => ({ status: 500 })).fetch });
     const err = await c.getProject().catch((e) => e);
     expect(String(err.message)).not.toContain("TOPSECRET");
   });
